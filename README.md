@@ -10,6 +10,12 @@ claudia.finger@ieg.fraunhofer.de
 Matlab Version of this code:
 [github.com/katrinloer/B3AM](https://github.com/katrinloer/B3AM)
 ---
+
+version 0.2 (02.12.2026)
+- merged addition from Sargun Kaur:
+- implement option for 1C beamforming
+- implement option for DAS beamforming
+
 version 0.1 (25.04.2023)
 - no guarantee for completeness or correctness
 - not everything is implemented yet
