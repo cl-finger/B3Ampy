@@ -23,8 +23,8 @@ version 0.1 (25.04.2023)
 
 ---
 List of Publications:
-- Finger, C. and Löer, K.: Depth of sudden velocity increases from multi-mode Rayleigh waves derived with three-component ambient noise beamforming, EGU General Assembly 2023, Vienna, Austria, 24–28 Apr 2023, EGU23-12396, [[https://doi.org/10.5194/egusphere-egu23-12396]], 2023. 
-- Löer, K., Finger, C., Obiri, E., and Kennedy, H.: A comprehensive beamforming toolbox to characterise surface and body waves in three-component ambient noise wavefields, EGU General Assembly 2023, Vienna, Austria, 24–28 Apr 2023, EGU23-5670, [[https://doi.org/10.5194/egusphere-egu23-5670]], 2023. 
+- Finger, C., & Löer, K. (2024). Depth of Sudden Velocity Changes Derived From Multi-Mode Rayleigh Waves. Journal of Geophysical Research: Solid Earth, 129(3), e2023JB028322. https://doi.org/10.1029/2023JB028322
+- Löer, K., & Finger, C. (2024). B3AM: A beamforming toolbox for three-component ambient seismic noise analysis. Seismica, 3(2). https://doi.org/10.26443/seismica.v3i2.1343
 - Löer, K., Toledo, T., Norini, G., Zhang, X., Curtis, A., Saenger, E.H.: Imaging the Deep Structures of Los Humeros Geothermal Field, Mexico, Using Three‐Component Seismic Noise Beamforming, Seismological Research Letters (2020) 91 (6): 3269–3277.
 - Katrin Löer, Nima Riahi, Erik H Saenger, Three-component ambient noise beamforming in the Parkfield area, Geophysical Journal International, Volume 213, Issue 3, June 2018, Pages 1478–1491, https://doi.org/10.1093/gji/ggy058
 - Riahi, N., and Saenger, E. H. (2014), Rayleigh and Love wave anisotropy in Southern California using seismic noise, Geophys. Res. Lett., 41, 363– 369, doi:10.1002/2013GL058518.
