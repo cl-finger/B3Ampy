@@ -15,6 +15,7 @@ version 0.2 (02.12.2026)
 - merged addition from Sargun Kaur:
 - implement option for 1C beamforming
 - implement option for DAS beamforming
+- updated some plotting routines
 
 version 0.1 (25.04.2023)
 - no guarantee for completeness or correctness
@@ -84,14 +85,13 @@ iv) identification of extrema (maxima) in the beam responses
 ---
 
 4) Analyse and plot results
-- run B3Am_post.py
+- run B3Am_post_hist.py first to generate histograms
+- run B3Am_post_pick.py second to pick wavenumber dispersion from histograms
 - params.py is read to find path where results have been saved
 - results (list files) are read
 - .npy files containing resolutions
 - A number of plots are created
 	- wavefield composition in percentage summed over all frequencies
-	- wavefield composition relative and absolute as histogram and line plot
-	- statistics (counts) of parameters for each wave type
 	- histograms of parameters and picks for each wave type
 - Picked parameters (plus uncertainties) are saved as list files named [wavetype]_picks.txt for future use (e.g. in inversion schemes)
 - Note that wavenumbers are always horizontal wavenumbers. For surface waves, horizontal velocity (phase velocity) can be calculated as v = f/k. For body waves, additional conversions are necessary that are not implemented yet.
