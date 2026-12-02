@@ -6,21 +6,22 @@ Compute and plot array response vector using parameters specified in params.py
 Claudia Finger 
 claudia.finger@ieg.fraunhofer.de
 last modified 2023-04-21
+
+modifications 2025-06-05
+- changed figure layout: split figure into three separate ones
 '''
 # load python libraries
 import numpy as np
 import math
 from scipy import sparse
-import matplotlib as mpl 
-mpl.use('Agg')
 import matplotlib.pyplot as plt
-font = {'size':18}
-plt.rc('font',**font)
 
 # load B3Ampy functions
 from b3am import FK_resolution as fkr
 # load parameters
 import params
+
+#params.kmin = params.kmax/(params.k_res) # avoid 0
 
 print('Preparing array response vector for '+params.indir+params.indata)
 ################################
@@ -56,67 +57,64 @@ km = 1/np.sqrt(params.nstations)*np.exp(1j*2*math.pi*np.dot(coords,k))
 #sum over all stations
 km_sum = np.sum(km,axis=0).reshape(kgrid_plot.size,params.kth.size)
 #normalise
-km_sum = np.real(np.abs(km_sum/np.nanmax(np.abs(km_sum))))
+km_sum = np.real(np.abs(km_sum/np.nanmax(np.abs(km_sum))))**2
+
+
+#kmin is 0, shift here
+params.kmin = 3e-5
 
 ##################################
 ### plot array response vector ###
 ##################################
-fig=plt.figure(figsize=(20,15))
+fig,axs=plt.subplots(1,2,figsize=(6,4),layout='constrained')
+axs[0].scatter(coords[:,0],coords[:,1],s=50,c='k')
+axs[0].set_xlabel('Easting (m)')
+axs[0].set_ylabel('Northing (m)')
+axs[0].set_aspect('equal')
 
-ax2=fig.add_subplot(231)
-ax2.set_title('station locations')
-plt.scatter(coords[:,0],coords[:,1],s=100,c='k')
-ax2.set_xlabel('Easting (m)')
-ax2.set_ylabel('Northing (m)')
-ax2.set_aspect('equal')
+axs[1].hist(dist.flatten(),color='k',bins=20)
+axs[1].set_xlabel('inter-station distance (m)')
+axs[1].set_ylabel('count')
+axs[1].set_aspect(4*np.nanmax(dist)/params.nstations**2)
+fig.savefig(params.outdir+'station_network.png',dpi=300,bbox_inches='tight')
 
-ax=fig.add_subplot(232,polar=True)
+
+fig=plt.figure(figsize=(6,2.5),layout='constrained')
+ax=fig.add_subplot(121,polar=True,anchor='S')
 ax.grid(False)
 ax.pcolormesh(params.kth,kgrid_plot,km_sum,cmap='gray_r',shading='auto') #pcolormesh
 ax.set_rticks([params.kmin,params.kmax,kmax_plot])
-circle = plt.Circle((0, 0), params.kmin, transform=ax.transData._b, edgecolor="red",facecolor='none',lw=2,alpha=0.5,label='k min = 1/(3 aperture)',ls='--')
+circle = plt.Circle((0, 0), params.kmin, transform=ax.transData._b, edgecolor="blue",facecolor='none',lw=2,alpha=1,label='k min')
 ax.add_artist(circle)
-circle = plt.Circle((0, 0), params.kmax, transform=ax.transData._b, edgecolor="red",facecolor='none',lw=2,alpha=0.5,label='k max = 1/(2 spacing)')
+circle = plt.Circle((0, 0), params.kmax, transform=ax.transData._b, edgecolor="red",facecolor='none',lw=2,alpha=1,label='k max')
 ax.add_artist(circle)
 
-
-ax4 = fig.add_subplot(233)
-ax4.plot((params.fmin,params.fmax),(params.fmin/params.kmax,params.fmax/params.kmax),lw=2,c='k')
-ax4.plot((params.fmin,params.fmax),(params.fmin/params.kmin,params.fmax/params.kmin),lw=2,c='k')
-ax4.plot((params.fmin,params.fmax),(params.fmin/params.kmin,params.fmin/params.kmin),lw=2,c='r')
-ax4.plot((params.fmin,params.fmax),(params.fmax/params.kmax,params.fmax/params.kmax),lw=2,c='r')
-ax4.plot((params.fmin,params.fmin),(params.fmax/params.kmax,params.fmin/params.kmin),lw=2,c='r')
-ax4.plot((params.fmax,params.fmax),(params.fmax/params.kmax,params.fmin/params.kmin),lw=2,c='r',label='frequency and velocity limits')
-ax4.set_ylabel('velocity (m/s)')
-ax4.set_xlabel('frequency (Hz)')
-ax4.legend(loc='lower left',bbox_to_anchor=(0,1))
-ax4.set_aspect((params.fmax/(params.fmax/params.kmin)))
-
-ax2=fig.add_subplot(235)
+ax2=fig.add_subplot(122,anchor='S')
 for ii in range(km_sum.shape[1]):
 	plt.plot(kgrid_plot,km_sum[:,ii],'k')
-plt.axvline(x=params.kmin,c='r',lw=2,label='wavenumber limits')
-plt.axvline(x=params.kmax,c='r',lw=2)
-plt.axhline(y=0.5,c='k')
+plt.axvline(x=params.kmin,c='b',label='$k_{min}$')
+plt.axvline(x=params.kmax,c='r',label='$k_{max}$')
+plt.axhline(y=0.5,c='grey',ls='--')
+ax2.set_aspect(kmax_plot/2)
 ax2.legend(loc='lower left',bbox_to_anchor=(0,1))
-ax2.set_xlabel('wavenumber ($m^{-1}$)')
-ax2.set_ylabel('array response')
-ax2.text(1.5*np.max(kgrid_plot),0,
-	'k min = '+str(np.round(params.kmin,5))+' /m \n'+
-	'k max = '+str(np.round(params.kmax,5))+' /m \n'+
-	'f min = '+str(params.fmin)+' Hz \n'+
-	'f max = '+str(params.fmax)+' Hz \n'+
-	'v min = '+str(np.round(params.fmax/params.kmax,1))+' m/s \n'+
-	'v max = '+str(np.round(params.fmin/params.kmin,1))+' m/s \n'
-	,fontsize=26)
-ax2.set_aspect(kmax_plot/1)
+ax2.set_xticks((params.kmin,params.kmax))
+ax2.set_xlabel('wavenumber k (/m)')
 
-ax3=fig.add_subplot(234)
-ax3.hist(dist.flatten(),color='k',bins=20)
-ax3.set_xlabel('distance between receivers (m)')
-ax3.set_ylabel('count')
-ax3.set_aspect(4*np.nanmax(dist)/params.nstations**2)
+fig.savefig(params.outdir+'array_response_function.png',dpi=300)
 
-#plt.tight_layout(w_pad=-9,h_pad=-2)
-plt.tight_layout(w_pad=-12,h_pad=-2)
-fig.savefig(params.outdir+'array_response_and_FK_resolution.png',dpi=300)
+
+fig,axs = plt.subplots(1,1,figsize=(6,4))
+axs.plot((params.fmin,params.fmax),(params.fmin/params.kmax,params.fmax/params.kmax),c='r',label='$k_{max}=$'+str(np.round(params.kmax,7))+' /m')
+axs.plot((params.fmin,params.fmax),(params.fmin/params.kmin,params.fmax/params.kmin),c='b',label='$k_{min}=$'+str(np.round(params.kmin,7))+' /m')
+axs.plot((params.fmin,params.fmax),(params.fmin/params.kmin,params.fmin/params.kmin),c='k')
+axs.plot((params.fmin,params.fmax),(params.fmax/params.kmax,params.fmax/params.kmax),c='k')
+axs.plot((params.fmin,params.fmin),(params.fmax/params.kmax,params.fmin/params.kmin),c='k')
+axs.plot((params.fmax,params.fmax),(params.fmax/params.kmax,params.fmin/params.kmin),c='k',label='resolvable range')
+axs.legend()
+axs.set_xticks((params.fmin,params.fmax))
+axs.set_yticks((params.fmax/params.kmax,params.fmin/params.kmin))
+axs.set_ylabel('velocity (m/s)')
+axs.set_xlabel('frequency (Hz)')
+axs.set_ylim(0,3*params.fmin/params.kmin)
+fig.savefig(params.outdir+'resolution_limits.png',dpi=300)
+
