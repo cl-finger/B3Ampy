@@ -85,6 +85,7 @@ iv) identification of extrema (maxima) in the beam responses
 ---
 
 4) Analyse and plot results
+- Note: B3Am_post.py is an older version. No guarantee that it will still work. It contains a part for 1C Beamforming though.
 - run B3Am_post_hist.py first to generate histograms
 - run B3Am_post_pick.py second to pick wavenumber dispersion from histograms
 - params.py is read to find path where results have been saved
